@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wiki vivant des commandes Minecraft</title>
+<meta name="claude:search" content="Wiki interactif en français des commandes Minecraft Java. On tape ou on essaie une commande et le décor en blocs réagit : ciel jour et nuit, météo, sons, cœurs, inventaire et particules.">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e9eee4;--card:#fff;--ink:#1d2a1c;--mute:#54634f;--line:#b9c6b0;--acc:#3c7a2a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#172019;--card:#222e23;--ink:#e8f0e2;--mute:#a7b8a0;--line:#41533f;--acc:#8fd36f}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#172019;--card:#222e23;--ink:#e8f0e2;--mute:#a7b8a0;--line:#41533f;--acc:#8fd36f}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Nunito,sans-serif}
+h1,h2,.px{font-family:'Pixelify Sans',monospace}
+#top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:3px solid var(--line)}
+#scene{position:relative;height:min(36vh,290px);min-height:210px;overflow:hidden;background:#7ec0ff;transition:background 2s}
+.fill{position:absolute;inset:0;pointer-events:none;transition:opacity 3s,background 2s}
+#stars{opacity:0;transition:none;background-image:radial-gradient(#fff 1px,transparent 2px),radial-gradient(#cfe0ff 1px,transparent 1.5px);background-size:97px 71px,43px 59px;background-position:7px 3px,29px 31px}
+.astre{position:absolute;width:48px;height:48px;margin:-24px}
+#sun{background:#fff6a8;border:7px solid #ffd93b;box-shadow:0 0 22px 8px #ffd93b99,0 0 70px 30px #ffb3404d}
+#moon{background:#e8eefc;box-shadow:inset -12px -10px 0 #b4bfdc,0 0 30px 8px #cdd8ff55}
+#grey{opacity:0;background:#64748acc}
+#clouds{position:absolute;top:58px;left:-180px;width:46px;height:14px;background:#fffc;box-shadow:14px -12px #fffc,30px 0 #fffc,190px 28px #fffa,212px 18px #fffa,236px 28px #fffa,430px -8px #fffc,452px -20px #fffc,476px -8px #fffc;animation:c 70s linear infinite}
+@keyframes c{to{transform:translateX(1100px)}}
+.hill{position:absolute;left:0;right:0;bottom:50px;height:70px;background:#6f9f8c;clip-path:polygon(0 60%,8% 60%,8% 35%,18% 35%,18% 10%,28% 10%,28% 45%,40% 45%,40% 70%,55% 70%,55% 30%,66% 30%,66% 5%,78% 5%,78% 40%,90% 40%,90% 60%,100% 60%,100% 100%,0 100%)}
+.near{height:44px;background:#47804d;transform:scaleX(-1)}
+#rain{opacity:0;background:repeating-linear-gradient(105deg,transparent 0 13px,#d8ecffaa 13px 15px);background-size:100px 120px;animation:r .35s linear infinite}
+@keyframes r{to{background-position:-32px 120px}}
+#ground{position:absolute;left:0;right:0;bottom:0;height:58px;background:linear-gradient(#5fa83a 14px,#8a5a34 14px)}
+#ground::after{content:"";position:absolute;inset:0;background:conic-gradient(#0002 25%,#0000 0 50%,#fff1 0 75%,#0000 0);background-size:18px 18px}
+#mob,#ents{position:absolute;bottom:58px}
+#mob{left:18%;width:30px;height:68px;transition:all 1s;z-index:2}
+#mob i{position:absolute;display:block}
+.h{left:3px;top:0;width:24px;height:24px;background:linear-gradient(#5b3a1e 7px,#d9a57a 7px)}
+.b{left:3px;top:24px;width:24px;height:25px;background:#e2a027}.l{left:6px;top:49px;width:18px;height:19px;background:#47408f}
+.a{left:25px;top:25px;width:8px;height:24px;background:#d9a57a;transform-origin:top}
+#ents{right:5%;display:flex;flex-wrap:wrap-reverse;max-width:45%;font-size:30px;justify-content:flex-end}
+#blocks{position:absolute;left:34%;bottom:58px;display:grid;grid-template-columns:repeat(6,18px);align-items:end}
+#blocks i{width:18px;height:18px;border:2px solid #0004;animation:pop .4s backwards}
+@keyframes pop{from{transform:scale(0)}}
+#toast{position:absolute;left:8px;top:8px;right:8px;z-index:3;pointer-events:none}
+#toast div{display:table;background:#000a;color:#fff;padding:2px 8px;margin-bottom:3px;font-size:13px}
+#title{position:absolute;top:35%;width:100%;text-align:center;color:#fff;font-size:34px;text-shadow:3px 3px #000;transition:opacity 1s;opacity:0}
+#boss{position:absolute;top:44px;left:20%;width:60%;height:10px;background:#a22bc0;border:2px solid #000;display:none}
+#hud{display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:center;align-items:center;background:#222;color:#fff;padding:4px 8px}
+#hearts{color:#ff3b3b;font-size:18px;letter-spacing:1px;text-shadow:1px 1px #000}
+#xp{color:#9dff57}#inv{min-height:22px}
+form{display:flex;gap:6px;padding:8px}
+input{flex:1;min-width:0;padding:9px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:14px monospace}
+button{font:700 14px Nunito,sans-serif;background:var(--card);color:var(--ink);border:2px solid var(--line);border-bottom-width:4px;padding:6px 11px;cursor:pointer}
+button:active{border-bottom-width:2px}button.on{background:var(--acc);color:var(--bg)}
+main{max-width:900px;margin:auto;padding:14px}
+#cats{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+article{background:var(--card);border-left:6px solid var(--acc);padding:10px}
+article h2{margin:0;font-size:19px}article p{margin:2px 0 8px;color:var(--mute)}
+article button{font:13px monospace;text-align:left;max-width:100%;overflow-wrap:anywhere}
+#scene{height:min(40vh,330px);min-height:230px}
+#top{box-shadow:0 8px 22px #0003}
+#hud{background:#2b2b2b;border-block:3px solid #111;min-height:36px}
+#inv{background:#8b8b8b;border:2px solid;border-color:#444 #ddd #ddd #444;padding:0 8px;min-width:90px}
+h1{font-size:clamp(28px,6vw,42px);line-height:1.1;text-shadow:3px 3px 0 var(--line)}
+article{border:2px solid var(--line);border-top:10px solid #5fa83a;box-shadow:inset 0 4px #8a5a34,0 4px 0 var(--line)}
+article button{background:#222;color:#d9ffc9;border-color:#000;margin:0 4px 4px 0}
+button:hover{filter:brightness(1.15)}
+@media(prefers-reduced-motion:reduce){#clouds,#rain{animation:none}}
+body{background-image:conic-gradient(#0000000a 25%,#0000 0 50%,#ffffff0d 0 75%,#0000 0);background-size:32px 32px}
+#scene{height:min(44vh,380px);min-height:250px}
+#deco,#lights{position:absolute;inset:0;pointer-events:none}
+#deco svg,#lights svg{position:absolute;bottom:56px;shape-rendering:crispEdges;overflow:visible}
+#lights b{position:absolute;width:4px;height:4px;background:#eaff7a;box-shadow:0 0 8px 3px #d8ff5a;animation:fly 5s ease-in-out infinite alternate}
+@keyframes fly{50%{transform:translate(18px,-22px);opacity:.2}to{transform:translate(-14px,-8px)}}
+.h::after{content:"";position:absolute;left:4px;top:11px;width:4px;height:4px;background:#fff;box-shadow:4px 0 #3b4bb0,12px 0 #3b4bb0,16px 0 #fff,8px 8px #7a3f2a}
+#mob{filter:drop-shadow(3px 3px 0 #0004)}
+#hud{display:grid;justify-items:center;gap:4px;padding:6px;background:linear-gradient(#3a3a3a,#222)}
+#stats{display:flex;gap:18px;align-items:center}
+#hearts{display:flex;gap:2px}
+#hearts i{width:15px;height:13px;background:#555;clip-path:polygon(7% 15%,21% 0,43% 0,50% 15%,57% 0,79% 0,93% 15%,100% 30%,100% 46%,50% 100%,0 46%,0 30%)}
+#hearts i.f{background:linear-gradient(135deg,#ffb0b0 25%,#ff2b2b 26%)}
+#hearts i.m{background:linear-gradient(90deg,#ff2b2b 50%,#555 50%)}
+#xp{font:700 14px 'Pixelify Sans',monospace;text-shadow:1px 1px #000;text-align:center;width:min(330px,90vw);border-bottom:5px solid #7ee83a}
+#inv{display:grid;grid-template-columns:repeat(9,minmax(0,36px));gap:2px;width:min(342px,100%);justify-content:center;background:#c6c6c6;border:2px solid;border-color:#fff #555 #555 #fff;padding:3px}
+#inv span{position:relative;aspect-ratio:1;background:#8b8b8b;border:2px solid;border-color:#373737 #fff #fff #373737;display:grid;place-items:center;font-size:17px}
+#inv small{position:absolute;right:0;bottom:-3px;font:700 11px 'Pixelify Sans',monospace;color:#fff;text-shadow:1px 1px #000}
+#f{max-width:900px;margin:auto}
+#cmd{background:#111;color:#fff;border-color:#000}
+#f button{background:#5fa83a;color:#fff;border-color:#2e5a1c;text-shadow:1px 1px #000}
+h1{text-align:center}h1+p{text-align:center;max-width:60ch;margin-inline:auto}
+#q{border-radius:0;font-size:16px;padding:12px}
+#cats{justify-content:center;margin:12px 0 18px}
+#list{gap:16px}
+article{--g:#5fa83a;--d:#8a5a34;border:3px solid #0006;border-top:14px solid var(--g);box-shadow:inset 0 6px var(--d),0 5px 0 #0003;transition:transform .15s}
+article:hover{transform:translateY(-3px)}
+article[data-c='1']{--g:#9a9a9a;--d:#666}article[data-c='2']{--g:#e8b93c;--d:#9a6b1c}article[data-c='3']{--g:#d9382c;--d:#7c1d17}article[data-c='4']{--g:#4fd8d5;--d:#24817f}article[data-c='5']{--g:#7a4bb5;--d:#2c1b45}
+@media(prefers-reduced-motion:reduce){#lights b{animation:none}}
+@media(max-width:600px),(max-height:700px){#scene{height:32vh;min-height:220px}#hud{padding:3px;gap:2px}#inv{grid-template-columns:repeat(9,minmax(0,28px))}#f{padding:5px}}
+</style>
+</head>
+<body>
+<div id="top">
+<div id="scene">
+<div class="fill" id="stars"></div>
+<div class="astre" id="sun"></div><div class="astre" id="moon"></div>
+<div id="clouds"></div><div class="fill" id="grey"></div>
+<div id="land"><div class="hill"></div><div class="hill near"></div></div>
+<div class="fill" id="rain"></div><div class="fill" id="fx"></div>
+<div id="ground"></div><div id="deco"></div><div id="lights"></div><div id="blocks"></div>
+<div id="mob"><i class="h"></i><i class="b"></i><i class="l"></i><i class="a"></i></div>
+<div id="ents"></div><div id="boss"></div><div class="px" id="title"></div><div id="toast"></div>
+</div>
+<div id="hud"><div id="stats"><span id="hearts"></span><span id="mode"></span></div><div id="xp"></div><div id="inv"></div></div>
+<form id="f"><input id="cmd" aria-label="Commande" placeholder="/time set night" autocomplete="off" autocapitalize="off"><button>Lancer</button></form>
+</div>
+<main>
+<h1>Wiki vivant des commandes Minecraft</h1>
+<p>Touche une commande ou tape la tienne : le monde au-dessus réagit. C’est une simulation d’après ta liste (Java 26.4), avec des sons imités.</p>
+<input id="q" aria-label="Rechercher" placeholder="Rechercher une commande" style="width:100%">
+<div id="cats"></div><div id="list"></div>
+<p>Alias : /tp, /xp, /tell, /w, /tm. Sélecteurs : @s toi, @p le plus proche, @a tous les joueurs, @e toutes les entités, @r au hasard. Coordonnées : ~ relatives, ^ selon le regard.</p>
+</main>
+<script>
+const DATA={
+"Joueurs":`advancement|Gérer les progrès|grant @s everything
+attribute|Modifier les attributs d’une entité|@s minecraft:scale base set 2
+clear|Vider un inventaire|@s
+damage|Infliger des dégâts|@s 4
+defaultgamemode|Mode de jeu par défaut|creative
+effect|Donner ou retirer des effets|give @s minecraft:invisibility
+enchant|Enchanter l’objet tenu|@s minecraft:sharpness 5
+experience|Gérer l’expérience|add @s 100 levels
+gamemode|Changer de mode de jeu|creative
+give|Donner des objets|@s minecraft:diamond 64
+item|Modifier un emplacement d’inventaire|replace entity @s weapon.mainhand with minecraft:apple
+kill|Supprimer des entités|@s
+posteffect|Effet visuel à l’écran|add @s minecraft:blur
+recipe|Débloquer des recettes|give @s *
+ride|Monter sur une entité|@s mount @e[type=horse,limit=1]
+rotate|Tourner une entité|@s 180 0
+spawnpoint|Point de réapparition|@s
+spectate|Observer à travers une entité|
+spreadplayers|Répartir sur une zone|0 0 5 20 false @a
+swing|Balancer le bras|@s
+teleport|Téléporter|@s 100 80 100`,
+"Monde":`clone|Copier des blocs|0 0 0 3 3 3 10 0 0
+difficulty|Changer la difficulté|hard
+fill|Remplir une zone|~ ~ ~ ~10 ~5 ~10 minecraft:stone
+fillbiome|Changer le biome|~ ~ ~ ~8 ~8 ~8 minecraft:desert
+forceload|Garder des chunks chargés|add 0 0
+gamerule|Règles du jeu|fall_damage false
+locate|Trouver une structure|structure minecraft:village_plains
+place|Placer une structure ou un élément|feature minecraft:oak
+setblock|Placer un bloc|~ ~ ~ minecraft:gold_block
+setworldspawn|Point d’apparition du monde|
+summon|Faire apparaître une entité|minecraft:zombie
+time|Régler l’heure|set night
+weather|Changer la météo|rain
+worldborder|Modifier la bordure|set 20`,
+"Chat et interface":`bossbar|Barres de boss|add demo "Dragon"
+dialog|Fenêtres de dialogue|show @s demo
+me|Décrire une action|danse
+msg|Message privé|Alex salut !
+say|Message à tous|Bonjour à tous
+teammsg|Message à l’équipe|on y va
+tellraw|Message JSON|@a {"text":"Coucou"}
+title|Grand titre à l’écran|@a title "Victoire !"
+waypoint|Repères de localisation|list`,
+"Logique":`compute|Évaluer un nombre|default integer minecraft:brewing/uses_default
+data|Lire ou modifier les données NBT|get entity @s
+datapack|Gérer les datapacks|list
+execute|Exécuter sous condition|as @a run say Présent
+function|Lancer une fonction|demo:fete
+loot|Générer du butin|give @s loot minecraft:chests/simple_dungeon
+random|Nombre aléatoire|value 1..100
+return|Valeur de retour d’une fonction|1
+schedule|Exécution différée|function demo:fete 3s
+scoreboard|Objectifs et scores|objectives add points dummy
+stopwatch|Chronomètres|create demo
+tag|Étiquettes d’entités|@s add heros
+team|Équipes|add rouges
+trigger|Objectifs déclencheurs|points`,
+"Sons et particules":`particle|Faire des particules|minecraft:heart
+playsound|Jouer un son|minecraft:block.wooden_door.open master @s
+stopsound|Arrêter les sons|@s`,
+"Serveur":`ban|Bannir un joueur|Alex
+ban-ip|Bannir une adresse IP|192.0.2.1
+banlist|Voir les bannis|
+debug|Profilage de diagnostic|start
+deop|Retirer les droits opérateur|Alex
+fetchprofile|Chercher un profil|name Alex
+help|Afficher l’aide|
+jfr|Profilage Java|start
+kick|Expulser un joueur|Alex
+list|Joueurs connectés|
+op|Donner les droits opérateur|Alex
+pardon|Débannir|Alex
+pardon-ip|Débannir une IP|192.0.2.1
+perf|Profilage de performances|start
+publish|Ouvrir au réseau local|
+reload|Recharger les datapacks|
+save-all|Sauvegarder|
+save-off|Couper la sauvegarde auto|
+save-on|Réactiver la sauvegarde auto|
+seed|Afficher la seed|
+setidletimeout|Délai d’inactivité|15
+stop|Arrêter le serveur|
+test|Tests GameTest|runall
+tick|Contrôler les ticks|freeze
+transfer|Changer de serveur|exemple.net
+unpublish|Fermer l’accès LAN|
+version|Version du jeu|
+whitelist|Liste blanche|add Alex`};
+const $=s=>document.querySelector(s),ICON={diamond:"💎",apple:"🍎",bread:"🍞",sword:"🗡️",torch:"🔥",tnt:"🧨",zombie:"🧟",creeper:"💥",pig:"🐷",cow:"🐮",sheep:"🐑",cat:"🐱",wolf:"🐺",horse:"🐴",chicken:"🐔",skeleton:"💀",villager:"🧑‍🌾",spider:"🕷️",heart:"❤️",flame:"🔥",note:"🎵",smoke:"💨",explosion:"💥"};
+const COL={stone:"#888",dirt:"#8a5a34",gold_block:"#ffd83d",diamond_block:"#5fe3e0",oak_planks:"#b8894f",glass:"#cdf0ff88",water:"#3b74e8",lava:"#ff7a18",tnt:"#d8392c",air:"transparent"};
+let hp=20,lvl=0,day=1000,angle=(1000-6000)*.015,inv={},rules={},ac,nodes=[],frozen=false;
+function say(t){const d=document.createElement("div");d.textContent=t;$("#toast").append(d);while($("#toast").children.length>3)$("#toast").firstChild.remove();setTimeout(()=>d.remove(),4500)}
+function hud(){const c=$("#mode").dataset.m==="creative"||$("#mode").dataset.m==="spectator";$("#hearts").innerHTML=c?"":Array.from({length:10},(_,i)=>`<i class="${hp>=2*i+2?"f":hp>2*i?"m":""}"></i>`).join("");$("#xp").textContent="Niveau "+lvl;const s=Object.entries(inv);$("#inv").innerHTML=Array.from({length:9},(_,i)=>s[i]?`<span>${ICON[s[i][0]]||"📦"}<small>${+s[i][1]}</small></span>`:"<span></span>").join("")}
+function art(w,h,r){return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`+r.split(";").map(q=>{const [x,y,W,H,f]=q.split(" ");return `<rect x="${x}" y="${y}" width="${W}" height="${H}" fill="${f}"/>`}).join("")+"</svg>"}
+function scenery(){const tree=art(64,96,"26 50 12 46 #6b4423;26 50 4 46 #8a5a30;8 24 48 32 #2f7d32;16 8 32 16 #3b9a3d;16 24 16 8 #52b04a;40 40 8 8 #256328;8 48 8 8 #256328"),house=art(86,78,"8 32 70 46 #b8894f;8 46 70 3 #946b38;8 62 70 3 #946b38;0 24 86 10 #8e3b2f;10 14 66 10 #a84838;22 4 42 10 #8e3b2f;36 50 16 28 #5b3a1e;47 64 3 3 #ffd83d;14 42 14 14 #5d7f9e;60 42 14 14 #5d7f9e"),at=(s,l,sc=1)=>s.replace("<svg ",`<svg style="left:${l};transform:scale(${sc});transform-origin:bottom" `);
+const flowers=[9,29,48,57,93].map((x,i)=>at(art(10,14,`4 6 2 8 #2f7d32;2 0 6 6 ${["#ff5a5a","#ffd83d","#fff"][i%3]}`),x+"%")).join("");
+$("#deco").innerHTML=at(tree,"1%",1.15)+at(tree,"54%",.75)+at(house,"68%")+flowers;
+$("#lights").innerHTML=at(art(86,78,"14 42 14 14 #ffdd66;60 42 14 14 #ffdd66;20 42 2 14 #8a5a30;66 42 2 14 #8a5a30"),"68%")+Array.from({length:14},(_,i)=>`<b style="left:${(i*37)%96}%;bottom:${60+(i*29)%90}px;animation-delay:-${i*.7}s"></b>`).join("")}
+scenery();
+let shown=1000,anim;
+const mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
+function paint(t){const s=$("#scene"),W=s.clientWidth,H=s.clientHeight,a=t/24000*2*Math.PI,h=Math.sin(a),k=Math.min(1,Math.max(0,(h+.25)/.5)),d=Math.max(0,1-Math.abs(h)/.4);
+for(const [id,g] of [["#sun",a],["#moon",a+Math.PI]]){const e=$(id);e.style.left=W/2-Math.cos(g)*W*.4+"px";e.style.top=H-75-Math.sin(g)*(H-110)+"px"}
+const top=mix(mix([8,12,40],[70,146,235],k),[86,74,150],d*.7),bot=mix(mix([37,48,100],[190,232,255],k),[255,146,82],d);
+s.style.background=`linear-gradient(rgb(${top}),rgb(${bot}) 85%)`;$("#stars").style.opacity=1-k;$("#land").style.filter=$("#ground").style.filter=$("#deco").style.filter=`brightness(${.4+.6*k})`;$("#lights").style.opacity=1-k}
+function time(t){const n=((t%24000)+24000)%24000,from=shown,dist=(n-from+24000)%24000;day=n;cancelAnimationFrame(anim);let t0;const step=now=>{t0??=now;const p=Math.min(1,(now-t0)/4500),e=p<.5?2*p*p:1-(2-2*p)**2/2;shown=(from+dist*e)%24000;paint(shown);if(p<1)anim=requestAnimationFrame(step);else anim=0};anim=requestAnimationFrame(step)}
+addEventListener("resize",()=>paint(shown));
+setInterval(()=>{if(anim||frozen||rules.advance_time===false)return;shown=day=(shown+20)%24000;paint(shown)},100);
+function tone(f,d,type="square",at=0,end=f){try{ac=ac||new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,s);o.frequency.exponentialRampToValueAtTime(end,s+d);g.gain.setValueAtTime(.15,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d);nodes.push(o)}catch(e){}}
+function sound(n){
+if(/door|chest|trapdoor|gate/.test(n)){if(/close/.test(n)){tone(160,.08,"triangle");tone(75,.2,"square",.09,40)}else{tone(180,.35,"sawtooth",0,320);tone(90,.12,"square",.34,50)}}
+else if(/explode|thunder|tnt/.test(n))tone(110,1.1,"sawtooth",0,25);
+else if(/level|experience|xp/.test(n))[523,659,784,1047].forEach((f,i)=>tone(f,.2,"sine",i*.09));
+else if(/bell|note|anvil|amethyst/.test(n))[880,1320].forEach(f=>tone(f,1,"sine"));
+else if(/cat/.test(n))tone(600,.5,"triangle",0,950);
+else if(/zombie|cow|pig|villager/.test(n))tone(140,.8,"sawtooth",0,80);
+else{tone(330,.12);tone(440,.15,"square",.12)}}
+function parts(i,n=16){for(let k=0;k<n;k++){const s=document.createElement("span");s.textContent=i;s.style.cssText=`position:absolute;left:${10+Math.random()*80}%;bottom:60px;z-index:2`;$("#scene").append(s);s.animate([{transform:"none",opacity:1},{transform:`translateY(-${60+Math.random()*130}px)`,opacity:0}],{duration:1200+Math.random()*900}).onfinish=()=>s.remove()}}
+function blocks(c,n){$("#blocks").innerHTML="";for(let k=0;k<n;k++){const i=document.createElement("i");i.style.cssText=`background:${c};animation-delay:${k*40}ms`;$("#blocks").append(i)}}
+function spawn(i){const s=document.createElement("span");s.textContent=i;$("#ents").append(s);if($("#ents").children.length>10)$("#ents").firstChild.remove()}
+function hurt(n){const m=$("#mode").dataset.m;if(m==="creative"||m==="spectator")return say("Aucun dégât dans ce mode");hp=Math.max(0,hp-n);tone(200,.2,"square",0,90);$("#scene").animate([{filter:"sepia(1) hue-rotate(-50deg) saturate(5)"},{filter:"none"}],600);if(!hp)die()}
+function die(){say("Tu es mort ! Réapparition…");if(!rules.keep_inventory){inv={};lvl=0}hp=0;const m=$("#mob");m.style.transform="rotate(90deg)";setTimeout(()=>{m.style.transform="";hp=20;hud()},1800)}
+function title(t){const e=$("#title");e.textContent=t;e.style.opacity=1;setTimeout(()=>e.style.opacity=0,2500)}
+function run(line){
+line=line.trim().replace(/^\//,"");if(!line)return;
+let [c,...a]=line.split(/\s+/);c={tp:"teleport",xp:"experience",tell:"msg",w:"msg",tm:"teammsg"}[c]||c;
+const all=a.join(" "),id=x=>(x||"").replace("minecraft:","").split("[")[0],num=+a.find(x=>/^\d+$/.test(x)),mob=$("#mob"),fx=$("#fx"),item=()=>id(a.find(x=>x.startsWith("minecraft:")));
+const info=Object.values(DATA).join("\n").split("\n").map(l=>l.split("|")).find(l=>l[0]===c);
+if(!info)return say("Commande inconnue : /"+c);
+let msg="/"+c+" : "+info[1];
+const F={
+time(){const v={day:1000,noon:6000,night:13000,midnight:18000}[a[1]]??parseInt(a[1]);if(a[0]==="query")msg="Heure : "+day;else if(!isNaN(v))time(a[0]==="add"?day+v:v);else msg="Exemple : /time set day"},
+weather(){$("#rain").style.opacity=/rain|thunder/.test(a[0])?1:0;$("#grey").style.opacity=/rain|thunder/.test(a[0])?.65:0;if(a[0]==="thunder"){fx.animate([{background:"#fff"},{background:"transparent"}],{duration:250,iterations:3});sound("thunder")}},
+playsound(){sound(id(a[0]));parts("🎵",5);msg="Son : "+a[0]},
+stopsound(){nodes.forEach(o=>{try{o.stop()}catch(e){}});nodes=[];msg="Sons arrêtés"},
+gamerule(){let r=id(a[0]);if(/^(dodaylightcycle|advance_time)$/i.test(r))r="advance_time";if(a[1]){rules[r]=a[1]==="true";msg=`Règle ${r} = ${a[1]}`}else msg=`${r} : ${rules[r]??"valeur par défaut"}`},
+gamemode(){const m=a[0];if(!["creative","survival","adventure","spectator"].includes(m))return msg="Mode inconnu";$("#mode").dataset.m=m;$("#mode").textContent=m;mob.style.opacity=m==="spectator"?.35:1;mob.style.bottom=m==="creative"?"110px":""},
+defaultgamemode(){msg="Nouveaux joueurs en mode "+a[0]},
+damage(){hurt(parseFloat(a[1])||1)},kill(){if(/type=|@e/.test(all)){$("#ents").innerHTML="";msg="Entités supprimées"}if(/@s|@a|@p|^$/.test(all))die()},
+effect(){if(a[0]==="clear"){mob.style.filter="";mob.style.opacity=1;hp=20}else{const e=id(a[2]);if(e==="invisibility")mob.style.opacity=.15;else if(/health|regen/.test(e))hp=20;else if(e==="poison")hurt(4);else mob.style.filter="drop-shadow(0 0 8px #fff)";parts("✨")}},
+experience(){if(a[0]==="query")return;const n=parseInt(a[2])||0;lvl=Math.max(0,a[0]==="set"?n:lvl+n);sound("level")},
+give(){const i=id(a[1]);inv[i]=(inv[i]||0)+(parseInt(a[2])||1);tone(600,.1,"sine",0,900)},
+item(){inv[item()]=1},clear(){inv={}},loot(){inv.diamond=(inv.diamond||0)+3;inv.bread=(inv.bread||0)+2;sound("chest open")},
+enchant(){mob.style.filter="drop-shadow(0 0 9px #b44bff)";parts("✨");sound("bell")},
+attribute(){if(/scale/.test(all))mob.style.scale=Math.min(3,parseFloat(a.at(-1))||1);mob.style.transformOrigin="bottom"},
+advancement(){title("🏆 Progrès !");sound("level")},recipe(){parts("📖",8)},
+summon(){const e=id(a[0]);spawn(ICON[e]||"👾");sound(e)},
+ride(){if(a[1]==="dismount")mob.style.bottom="";else{mob.style.bottom="80px";spawn("🐴")}},
+rotate(){mob.style.rotate=`y ${parseFloat(a[1])||0}deg`},swing(){mob.querySelector(".a").animate([{rotate:"0deg"},{rotate:"-120deg"},{rotate:"0deg"}],{duration:400,iterations:2})},
+teleport(){parts("🟣");const n=a.filter(x=>!x.startsWith("@"));mob.style.left=5+Math.abs(parseFloat((n[0]||"").replace("~",""))||Math.random()*70)%70+"%";const y=parseFloat(n[1]);if(y>=80&&!rules.hasOwnProperty("fall_damage"))rules.fall_damage=true;if(y>=80){mob.style.bottom="170px";setTimeout(()=>{mob.style.bottom="";if(rules.fall_damage!==false)setTimeout(()=>{hurt(5);hud()},900);else say("Aucun dégât de chute")},1200)}},
+spreadplayers(){mob.style.left=Math.random()*75+"%";parts("🟣")},spectate(){fx.style.background=fx.style.background?"":"radial-gradient(transparent 30%,#000b)"},
+posteffect(){fx.animate([{backdropFilter:"invert(1) blur(3px)"},{backdropFilter:"none"}],2500)},
+fill(){blocks(COL[item()]||"#999",36)},setblock(){blocks(COL[item()]||"#999",1)},clone(){blocks($("#blocks i")?.style.background||"#888",24)},
+place(){spawn("🌳")},fillbiome(){$("#ground").style.background=/desert/.test(all)?"#e3cf8e":/snow|frozen/.test(all)?"#f2f7ff":"linear-gradient(#5fa83a 14px,#8a5a34 14px)"},
+difficulty(){if(a[0]==="peaceful"){$("#ents").innerHTML="";hp=20}msg="Difficulté : "+(a[0]||"normale")},
+locate(){msg="⚠️ FICTIF : coordonnées inventées [312, ~, -148]";parts("📍",3)},seed(){msg="⚠️ FICTIF : seed inventée [-4172144997902289642]"},
+setworldspawn(){parts("🧭",4)},spawnpoint(){parts("🛏️",4)},forceload(){parts("🧱",6)},
+worldborder(){$("#scene").style.boxShadow="inset 0 0 0 8px #35d0ff";setTimeout(()=>$("#scene").style.boxShadow="",3000)},
+bossbar(){$("#boss").style.display=a[0]==="remove"?"none":"block"},
+title(){if(a[1]==="clear")return $("#title").style.opacity=0;title(a.slice(2).join(" ").replace(/"/g,""))},
+dialog(){title(a[0]==="clear"?"":"💬 Dialogue")},
+say(){msg="[Serveur] "+all},me(){msg="* Steve "+all},msg(){msg=`Tu chuchotes à ${a[0]} : ${a.slice(1).join(" ")}`},teammsg(){msg="[Équipe] "+all},
+tellraw(){msg=(all.match(/"text"\s*:\s*"([^"]*)"/)||[,all])[1]},
+particle(){parts(ICON[id(a[0])]||"✨",25)},
+random(){const r=(a[1]||"1..100").split("..").map(Number);msg="🎲 "+Math.floor(r[0]+Math.random()*(r[1]-r[0]+1))},
+function(){parts("🎉",25);sound("level")},schedule(){setTimeout(()=>{F.function();say("Fonction différée exécutée")},(parseInt(a[2])||3)*1000)},
+execute(){const i=all.indexOf(" run ");if(i>0)setTimeout(()=>run(all.slice(i+5)),300)},
+tick(){frozen=a[0]==="freeze";document.getAnimations().forEach(x=>frozen?x.pause():x.play())},
+help(){$("#list").scrollIntoView({behavior:"smooth"})},
+kick(){mob.style.opacity=0;setTimeout(()=>mob.style.opacity=1,2000)},ban(){sound("anvil");parts("🔨",4)},
+reload(){fx.animate([{background:"#000"},{background:"transparent"}],900)},transfer(){F.reload();title("Transfert…")},
+stop(){title("Serveur arrêté");fx.style.background="#000c";setTimeout(()=>fx.style.background="",2500)}
+};
+if(F[c])F[c]();else{msg="/"+c+" (simulé) : "+info[1];parts("⚙️",5);tone(440,.1)}
+say(msg);hud()}
+let cat="Toutes";
+function render(){const q=$("#q").value.toLowerCase();$("#list").innerHTML="";
+for(const [k,v] of Object.entries(DATA)){if(cat!=="Toutes"&&cat!==k)continue;for(const l of v.split("\n")){const [n,d,e]=l.split("|");if(!(n+" "+d).toLowerCase().includes(q))continue;
+const el=document.createElement("article");el.innerHTML=`<h2>/${n}</h2><p>${d}</p>`;el.dataset.c=Object.keys(DATA).indexOf(k);
+const ex=[`/${n} ${e}`.trim()];const more={time:["/time set day"],weather:["/weather clear"],gamemode:["/gamemode survival"],gamerule:["/gamerule keep_inventory true","/gamerule fall_damage true","/gamerule doDaylightCycle false","/gamerule doDaylightCycle true"],playsound:["/playsound minecraft:block.wooden_door.close master @s"],effect:["/effect clear @s"]}[n]||[];
+for(const x of ex.concat(more)){const b=document.createElement("button");b.textContent=x;b.onclick=()=>run(x);el.append(b)}$("#list").append(el)}}
+if(!$("#list").children.length)$("#list").textContent="Aucune commande trouvée. Essaie un autre mot."}
+for(const k of ["Toutes",...Object.keys(DATA)]){const b=document.createElement("button");b.textContent=k;b.className=k===cat?"on":"";b.onclick=()=>{cat=k;document.querySelectorAll("#cats button").forEach(x=>x.className=x===b?"on":"");render()};$("#cats").append(b)}
+$("#q").oninput=render;$("#f").onsubmit=e=>{e.preventDefault();run($("#cmd").value)};
+render();time(1000);hud();
+</script>
+<style>
+.tools{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}article .tools button{background:var(--card);color:var(--ink);font:700 13px Nunito,sans-serif;margin:0}
+#modal{position:fixed;inset:0;z-index:20;background:#000a;display:none;place-items:center;padding:16px}
+#modal>div{background:var(--card);border:4px solid var(--line);padding:16px;width:min(560px,100%);max-height:85%;overflow:auto}
+#modal code{display:block;background:#111;color:#d9ffc9;padding:8px;overflow-wrap:anywhere}
+#bar{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}#hist{display:flex;gap:4px;overflow-x:auto;padding:0 8px 4px}#hist button{font:12px monospace;white-space:nowrap}
+#side{position:absolute;right:6px;top:70px;z-index:3;background:#0008;color:#fff;font-size:12px;padding:0 8px;white-space:pre}
+</style>
+<div id="modal"><div></div></div>
+<script>
+const SYN=`advancement|<grant|revoke> <joueurs> <everything|only|from|through|until> …
+attribute|<cible> <attribut> <get|base|modifier> …
+clear|[joueurs] [objet] [quantité]
+damage|<cible> <quantité> [type]
+defaultgamemode|<mode>
+effect|give <cibles> <effet> [secondes] [amplificateur]
+enchant|<cibles> <enchantement> [niveau]
+experience|<add|set> <joueurs> <quantité> [points|levels]
+gamemode|<mode> [joueurs]
+give|<joueurs> <objet> [quantité]
+item|replace <entity|block> <cible> <emplacement> with <objet> [quantité]
+kill|[cibles]
+posteffect|<add|remove> <joueurs> <effet>
+recipe|<give|take> <joueurs> <recette|*>
+ride|<passager> <mount <monture>|dismount>
+rotate|<cible> <rotation>
+spawnpoint|[joueurs] [position]
+spectate|[cible] [joueur]
+spreadplayers|<centre> <distance> <rayon> <équipes> <cibles>
+swing|[cibles] [mainhand|offhand]
+teleport|[cibles] <destination>
+clone|<début> <fin> <destination>
+difficulty|<peaceful|easy|normal|hard>
+fill|<début> <fin> <bloc> [mode]
+fillbiome|<début> <fin> <biome> [replace <filtre>]
+forceload|add <position> [fin]
+gamerule|<règle> [valeur]
+locate|<structure|biome|poi> <identifiant>
+place|<feature|jigsaw|structure|template> …
+setblock|<position> <bloc> [mode]
+setworldspawn|[position]
+summon|<entité> [position] [nbt]
+time|<set|add|query|pause|resume|rate> …
+weather|<clear|rain|thunder> [durée]
+worldborder|set <taille> [durée]
+bossbar|<add|set|remove|list|get> …
+dialog|<show <joueurs> <dialogue>|clear <joueurs>>
+me|<action>
+msg|<joueur> <message>
+say|<message>
+teammsg|<message>
+tellraw|<joueurs> <texte JSON>
+title|<joueurs> <title|subtitle|actionbar|times|clear|reset> …
+waypoint|<list|modify> …
+compute|<contexte> <integer|float> <fournisseur>
+data|<get|merge|modify|remove> <cible> …
+datapack|<enable|disable|list> …
+execute|<as|at|if|unless|…> … run <commande>
+function|<nom>
+loot|<destination> <source>
+random|<value|roll> <min..max>
+return|<valeur>
+schedule|function <nom> <délai>
+scoreboard|<objectives|players> …
+stopwatch|<create|query|restart|remove> <nom>
+tag|<cibles> <add|remove|list> [tag]
+team|<add|join|leave|modify|remove|list> …
+trigger|<objectif> [add|set] [valeur]
+particle|<type> [position]
+playsound|<son> [source] [joueurs]
+stopsound|<joueurs> [source] [son]
+ban|<joueur> [raison]
+ban-ip|<adresse> [raison]
+kick|<joueur> [raison]
+whitelist|<add|remove|list|on|off|reload> [joueur]
+op|<joueur>
+deop|<joueur>
+pardon|<joueur>
+pardon-ip|<adresse>
+tick|<query|rate|freeze|unfreeze|step|sprint> …
+transfer|<hôte> [port] [joueurs]
+publish|[options]`;
+const syn=Object.fromEntries(SYN.split("\n").map(l=>[l.slice(0,l.indexOf("|")),l.slice(l.indexOf("|")+1)]));
+const SRC="gamemode teleport give clear kill effect enchant experience spawnpoint seed spectate posteffect time weather difficulty gamerule setworldspawn worldborder locate forceload fillbiome setblock fill clone summon particle playsound swing data item loot op deop ban ban-ip pardon kick whitelist msg say publish unpublish list stop save-all execute scoreboard tag team function schedule tellraw title bossbar trigger advancement recipe attribute fetchprofile ride damage return compute".split(" ");
+const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k))||[];localStorage.setItem(k,JSON.stringify(v))}catch(e){return []}};
+let favs=store("favs"),hist=store("hist"),onlyFav=false;
+const st={score:{},tags:new Set(),ban:new Set(),ops:new Set(),white:new Set()};
+function copy(t){const old=()=>{const x=document.createElement("textarea");x.value=t;document.body.append(x);x.select();const ok=document.execCommand("copy");x.remove();say(ok?"Copié : "+t:"Copie impossible")};navigator.clipboard?navigator.clipboard.writeText(t).then(()=>say("Copié : "+t),old):old()}
+function sim(c,a){const p=a.at(-1);
+if(c==="scoreboard"){if(a[0]==="objectives"&&a[1]==="add")st.score[a[2]]=0;else if(a[0]==="players"){const o=a[3],n=+a[4]||0;st.score[o]=a[1]==="add"?(st.score[o]||0)+n:a[1]==="remove"?(st.score[o]||0)-n:n}$("#side").textContent=Object.entries(st.score).map(x=>x.join(" : ")).join("\n");return "Tableau des scores mis à jour"}
+if(c==="tag"){if(a[1]==="add")st.tags.add(p);if(a[1]==="remove")st.tags.delete(p);return "Tags : "+([...st.tags].join(", ")||"aucun")}
+const sets={ban:["ban",1],pardon:["ban",0],op:["ops",1],deop:["ops",0]};
+if(sets[c]&&a[0]){const [k,add]=sets[c];st[k][add?"add":"delete"](a[0]);return `${a[0]} : ${{ban:"banni",pardon:"débanni",op:"opérateur",deop:"n’est plus opérateur"}[c]}`}
+if(c==="banlist")return "Bannis : "+([...st.ban].join(", ")||"personne");
+if(c==="whitelist"){if(a[0]==="add")st.white.add(p);if(a[0]==="remove")st.white.delete(p);return "Liste blanche : "+([...st.white].join(", ")||"vide")}
+if(c==="list")return "Joueur connecté (fictif) : Steve"}
+const base=run;
+run=function(line){const l=line.trim().replace(/^\//,"");if(!l)return;let [c,...a]=l.split(/\s+/);const m=sim(c,a);if(m)say(m);else base(line);hist=["/"+l,...hist.filter(x=>x!=="/"+l)].slice(0,12);store("hist",hist);history_()};
+function history_(){$("#hist").innerHTML="";for(const h of hist){const b=document.createElement("button");b.textContent=h;b.onclick=()=>run(h);$("#hist").append(b)}}
+function btn(t,f,to){const b=document.createElement("button");b.textContent=t;b.onclick=f;to.append(b);return b}
+function sheet(el,n){const box=$("#modal>div"),d=el.querySelector("p").textContent,s=`/${n} ${syn[n]||""}`.trim(),ex=[...el.querySelectorAll(":scope>button")].map(b=>b.textContent);
+box.innerHTML=`<h2>/${n}</h2><p>${d}</p><h3>Syntaxe principale</h3><code></code><p>${SRC.includes(n)?"Comparée à minecraft.pl (version 26.3), parfois simplifiée.":"⚠️ Non vérifiée : à confirmer avec la touche Tab."}</p><p>&lt;obligatoire&gt;, [facultatif], a|b : au choix, … : suite selon le choix.</p><h3>Exemples</h3>`;
+box.querySelector("code").textContent=s;for(const x of ex){const r=document.createElement("div");r.className="tools";const c=document.createElement("code");c.textContent=x;r.append(c);btn("Lancer",()=>{$("#modal").style.display="";run(x)},r);btn("Copier",()=>copy(x),r);box.append(r)}
+btn("Fermer",()=>$("#modal").style.display="",box).focus();$("#modal").style.display="grid"}
+const draw=render;
+render=function(){draw();for(const el of document.querySelectorAll("#list article")){const n=el.querySelector("h2").textContent.slice(1);if(onlyFav&&!favs.includes(n)){el.remove();continue}const r=document.createElement("div");r.className="tools";btn("Fiche",()=>sheet(el,n),r);btn("Copier",()=>copy(el.querySelector(":scope>button").textContent),r);btn(favs.includes(n)?"★ Favori":"☆ Favori",()=>{favs=favs.includes(n)?favs.filter(x=>x!==n):[...favs,n];store("favs",favs);render()},r);el.append(r)}};
+$("#q").oninput=render;
+const bar=document.createElement("div");bar.id="bar";$("#q").before(bar);
+const fb=btn("★ Mes favoris",()=>{onlyFav=!onlyFav;fb.className=onlyFav?"on":"";render()},bar);
+btn("Mode sombre / clair",()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=dark?"light":"dark"},bar);
+btn("Effacer l’historique",()=>{hist=[];store("hist",hist);history_()},bar);
+$("#f").insertAdjacentHTML("afterend",'<div id="hist" aria-label="Historique"></div>');
+$("#scene").insertAdjacentHTML("beforeend",'<div id="side"></div>');
+$("#modal").onclick=e=>{if(e.target.id==="modal")e.target.style.display=""};
+history_();render();
+</script>
+</body>
+</html>
